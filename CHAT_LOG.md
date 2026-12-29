@@ -1,6 +1,6 @@
 # FileSure Company Search — Build & Review Chat Log
 
-Exported from the local Antigravity session (Phases 0–5, fixes, testing, and Vercel deployment).
+Exported from the local Antigravity session (Phases 0–5, review, bug fixes, testing, and Vercel deployment).
 
 ---
 
@@ -722,3 +722,33 @@ Your **FileSure Company Search** app is live on Vercel!
 - **Vercel Dashboard:** https://vercel.com/vishwajitrawlo25-6852s-projects/filesure-company-search
 
 > **Important note for sharing / phone testing:** Vercel reported `"deploymentProtection": ["vercel_authentication"]` on this project. If you open the URL on a phone or share it with a reviewer without being logged into Vercel, it may ask for a Vercel login—to make it publicly accessible to anyone, go to **Project Settings → Deployment Protection** in your Vercel dashboard and disable **Vercel Authentication**.
+
+---
+
+## User (2026-12-29T12:19:10Z)
+
+one part is still missing in the project which is where if a user misspells a name of company it should still show the closest answer to it like example if a user type yadho instead of yasho it should still show the recommendation for it rather than showing zero options
+
+### Assistant (2026-12-29T12:20:06Z)
+
+Added **fuzzy prefix matching** so misspelled partial company names (like `yadho` instead of `yasho` for `Yashodeep`) return the closest matching companies in both the suggestion dropdown and search results instead of showing zero options:
+
+- **[search.js](file:///d:/Antigravity/filesure-company-search/src/search.js#L66-L77):** `scoreToken()` now checks `damerauLevenshtein(qTok, tTok.slice(0, qTok.length))` for tokens of `4+` characters (`<= 1` edit for 4–5 chars, `<= 2` edits for 6+ chars), and `suggestCompanies()` ([search.js](file:///d:/Antigravity/filesure-company-search/src/search.js#L408-L426)) also compares against first-word prefixes for `"Did you mean"` fallback suggestions.
+- **[search.test.mjs](file:///d:/Antigravity/filesure-company-search/tests/search.test.mjs#L216-L227):** Added a test verifying `yadho` matches `Yashodeep ...` companies while garbage queries (`Reliance Industries Limited`, `asdfghjkl`, etc.) still return `0` results.
+
+### Verification & Deploy
+- `node --test d:\Antigravity\filesure-company-search\tests\search.test.mjs` — **`9/9` passed** (`245.5 ms`).
+- Pushed commit `2655a64` to `https://github.com/Vishwajit026/Company-Search` (`main`), which also triggers Vercel to redeploy **https://filesure-company-search-sable.vercel.app**.
+
+---
+
+## User (2026-12-29T12:22:11Z)
+
+is it all updated in github and vercel both
+
+### Assistant (2026-12-29T12:22:24Z)
+
+Yes, both are completely up to date:
+
+- **GitHub (`https://github.com/Vishwajit026/Company-Search`):** Local `HEAD` and `origin/main` are both at commit `2655a6404f828c42ceb0a197b88e21a56d8d5d74`.
+- **Vercel (`vishwajitrawlo25-6852s-projects/filesure-company-search`):** The latest deployment (`https://filesure-company-search-54ri4cwmo.vercel.app`, `2m` ago) is **`● Ready` (`Production (Current)`)** and live at **https://filesure-company-search-sable.vercel.app**.
