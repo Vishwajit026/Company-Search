@@ -212,4 +212,16 @@ test('9. Pagination helper hides Load More on 0 results & suggestions cap at 6',
   const top6 = searchCompanies(index, 'Chandika', { limit: 6 });
   assert.equal(top6.results.length, 6);
   assert.ok(top6.total > 6);
+
+  // Misspelled partial name: "yadho" -> "Yashodeep ..."
+  const yadho = searchCompanies(index, 'yadho');
+  assert.ok(yadho.total > 0);
+  assert.ok(yadho.results[0].company.name.startsWith('Yashodeep'));
+  assert.ok(
+    yadho.results.every(
+      (r) =>
+        r.company.name.startsWith('Yashodeep') ||
+        (r.company.old_name || '').startsWith('Yashodeep')
+    )
+  );
 });

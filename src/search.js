@@ -67,6 +67,16 @@ function scoreToken(qTok, tTok) {
   const minLen = Math.min(qTok.length, tTok.length);
   if (minLen < 3) return 0;
 
+  // Fuzzy prefix match (e.g. "yadho" -> "yasho" in "yashodeep")
+  if (qTok.length >= 4 && tTok.length > qTok.length) {
+    const prefixSlice = tTok.slice(0, qTok.length);
+    const prefixDist = damerauLevenshtein(qTok, prefixSlice);
+    const prefixAllowed = qTok.length >= 6 ? 2 : 1;
+    if (prefixDist <= prefixAllowed) {
+      return prefixDist === 1 ? 0.66 : 0.58;
+    }
+  }
+
   const allowed = maxEditsForToken(maxLen);
   if (allowed === 0 || Math.abs(qTok.length - tTok.length) > allowed) return 0;
 
@@ -398,12 +408,17 @@ export function suggestCompanies(index, rawQuery = '', options = {}) {
       const dFull = damerauLevenshtein(qCore, tCore);
       const tFirst = info.coreTokens[0] || info.fullTokens[0] || '';
       const dFirst = qFirst && tFirst ? damerauLevenshtein(qFirst, tFirst) : 99;
+      const dPrefix =
+        qFirst.length >= 4 && tFirst.length >= qFirst.length
+          ? damerauLevenshtein(qFirst, tFirst.slice(0, qFirst.length))
+          : 99;
+      const bestFirst = Math.min(dFirst, dPrefix);
 
-      if (dFull <= maxDist || (qFirst.length >= 4 && dFirst <= 2)) {
+      if (dFull <= maxDist || (qFirst.length >= 4 && bestFirst <= 2)) {
         seen.add(targetName);
         candidates.push({
           name: targetName,
-          score: dFull + dFirst * 0.5,
+          score: dFull + bestFirst * 0.5,
         });
       }
     }
