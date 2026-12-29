@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Search — FileSure</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <h1 class="sr-only">FileSure Company Search</h1>
+    <section class="search-panel" aria-label="Company search">
+      <div class="search-row" id="searchComboboxWrap">
+        <label class="sr-only" for="searchInput">Search by company name, old name, or company number</label>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="suggestionsListbox"
+          aria-activedescendant=""
+          placeholder="Search company name, former name, or CIN..."
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+        >
+        <ul
+          id="suggestionsListbox"
+          class="suggestions-dropdown"
+          role="listbox"
+          aria-label="Company suggestions"
+          hidden
+        ></ul>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-field">
+          <label class="filter-label" for="stateFilter">State</label>
+          <select id="stateFilter" class="filter-select">
+            <option value="">All states</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label" for="statusFilter">Status</label>
+          <select id="statusFilter" class="filter-select">
+            <option value="">All statuses</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <p id="resultsCount" class="results-count" aria-live="polite"></p>
+      <p id="queryNotice" class="query-notice" hidden></p>
+    </div>
+
+    <section id="stateContainer"></section>
+    <section id="resultsList" class="results-list" aria-label="Search results"></section>
+
+    <div id="loadMoreWrap" class="load-more-wrap" hidden>
+      <button id="loadMoreBtn" type="button" class="load-more-btn"></button>
+    </div>
+  </main>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
